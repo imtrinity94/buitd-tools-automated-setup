@@ -13,6 +13,16 @@ contain a dot, e.g. `"-Dvro.importOldVersions=true"`. More detail per type: [Get
 | `ts` | TypeScript actions, workflows, configurations and policies, compiled to ES5 | No, Git is the source of truth |
 | `vra` | VM Apps / Aria Automation 8 content: cloud templates, catalog items, policies, subscriptions | Yes, `vra-ng:pull` |
 
+```powershell
+# Windows: -ProjectType js | xml | mixed | ts | vra
+.\bt-setup.ps1 new-project -Cust LAB -Scope demo -ProjectType ts -MavenProfile lab-vcfa
+```
+```bash
+# macOS: PTYPE=js | xml | mixed | ts | vra
+CUST=LAB SCOPE=demo PTYPE=ts PROFILE=lab-vcfa ./bt-setup.sh new-project
+```
+Leave any of them out and the script asks for it (the type defaults to `mixed`).
+
 ## Build, push and pull (in the project folder)
 
 | Command | What it does |
