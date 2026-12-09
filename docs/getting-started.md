@@ -64,7 +64,7 @@ and set `vrdev.buildTools.defaultVersion` to the Build Tools version it found. P
 > *Run Action* don't work. **Still working:** `mvn` push and pull (Build Tools has its own VCF Automation 9 login),
 > the build tasks, and IntelliSense from the project's own dependencies after the first build.
 > Aria Automation 8.x and standalone Orchestrator are not affected.
-> Tracked upstream in [vmware/vrealize-developer-tools](https://github.com/vmware/vrealize-developer-tools/issues).
+> Tracked upstream in [vmware/vrealize-developer-tools#240](https://github.com/vmware/vrealize-developer-tools/issues/240).
 
 What you then have in VS Code (full list on Aria Automation 8.x / standalone Orchestrator; see the warning above
 for VCF Automation 9):

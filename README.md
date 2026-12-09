@@ -29,7 +29,8 @@ never touches your projects. JDK, Node, Git and VS Code are kept unless the scri
 
 **Known limitation (VCF Automation 9):** the VS Code extension's Orchestrator Explorer can't log in to
 VCF Automation 9 (extension 2.5.7 only has the Aria Automation 8 logins). Pushing and pulling with `mvn`
-works. Details in [Getting started](docs/getting-started.md#2-set-up-vs-code).
+works. Details in [Getting started](docs/getting-started.md#2-set-up-vs-code); tracked in
+[vrealize-developer-tools#240](https://github.com/vmware/vrealize-developer-tools/issues/240).
 
 **Next: [Getting started](docs/getting-started.md)** – setting up VS Code, pushing your first project, what each
 project type (JS, XML, mixed, TypeScript, VM Apps) gives you, and where to find the pushed content in
