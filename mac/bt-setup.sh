@@ -323,11 +323,6 @@ render_profile() { # emits one <profile> from the currently sourced profile env
         <vrang.password>$(xml_escape "${P_PASSWORD:-}")</vrang.password>
         <vro.username>$(xml_escape "$login")</vro.username>
         <vro.password>$(xml_escape "${P_PASSWORD:-}")</vro.password>"
-    if [ "$P_VRO_HOST" != "$P_HOST" ]; then
-      auth="$auth
-        <vro.authHost>$(xml_escape "$P_HOST")</vro.authHost>
-        <vro.authPort>$(xml_escape "$P_PORT")</vro.authPort>"
-    fi
   else
     auth="
         <vrang.refresh.token>$(xml_escape "$P_TOKEN")</vrang.refresh.token>
@@ -349,7 +344,9 @@ render_profile() { # emits one <profile> from the currently sourced profile env
         <vrang.bp.release>true</vrang.bp.release>
         <vro.host>$(xml_escape "$P_VRO_HOST")</vro.host>
         <vro.port>$(xml_escape "$P_PORT")</vro.port>
-        <vro.auth>vra</vro.auth>$auth$ign
+        <vro.auth>vra</vro.auth>
+        <vro.authHost>$(xml_escape "$P_HOST")</vro.authHost>
+        <vro.authPort>$(xml_escape "$P_PORT")</vro.authPort>$auth$ign
       </properties>
     </profile>
 EOF
@@ -541,6 +538,7 @@ cmd_new_project() {
 first_build() {
   local pdir="$1" ptype="$2" name="$3" blog
   case "$ptype" in js|ts|mixed) ;; *) return 0 ;; esac
+  [ "${NO_BUILD:-}" = "quiet" ] && return 0   # self-test runs its own build
   if [ -n "${NO_BUILD:-}" ]; then
     warn "First build skipped (NO_BUILD). Run 'mvn clean package' in $pdir before opening it in VS Code, or IntelliSense stays empty."
     return 0

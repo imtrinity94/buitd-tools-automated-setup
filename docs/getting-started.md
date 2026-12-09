@@ -62,8 +62,10 @@ What you then have in VS Code:
 
 Tips:
 
-- The extension reads `vro.*` properties from the profile. If the Explorer can't connect to an *embedded*
-  Orchestrator but `mvn … vrealize:push` works, add `<vro.authHost>` (same host) to the profile.
+- The extension reads `vro.*` properties from the profile and refuses to connect without `vro.authHost`
+  (*"Missing 'vro.authHost' property in the configured maven profile"*), even when it's the same host.
+  Profiles written by version 1.2.1 or later always include it; for older ones, re-run `install`
+  (it rewrites `settings.xml` from the saved profiles).
 - Inventory may be cached per session – reload the window after changing things on the server.
 - It is a VS Code Marketplace extension. Cursor, VSCodium and other editors that use Open VSX may not offer it.
 

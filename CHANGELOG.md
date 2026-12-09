@@ -2,6 +2,16 @@
 
 All notable changes to the setup scripts, newest first.
 
+## 1.2.1 – 2026-12-09
+
+### Fixed
+- VS Code showed *"Missing 'vro.authHost' property in the configured maven profile"* for profiles where the
+  Orchestrator host is the same as the Automation host (the usual embedded setup). `vro.authHost` and
+  `vro.authPort` were only written when the hosts differed; they are now written for every profile. Re-run
+  `install` to rewrite an existing `settings.xml`.
+- Self-test: no more "First build skipped" warning, and it says it is building (with the log to follow) instead of
+  sitting silent for minutes on the first run.
+
 ## 1.2.0 – 2026-12-09
 
 ### Changed

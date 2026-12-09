@@ -523,6 +523,9 @@ function Render-Profile($p) {
   [void]$sb.AppendLine("        <vro.host>$(XmlEsc $p.VroHost)</vro.host>")
   [void]$sb.AppendLine("        <vro.port>$(XmlEsc $p.Port)</vro.port>")
   [void]$sb.AppendLine('        <vro.auth>vra</vro.auth>')
+  # VS Code (vRealize Developer Tools) refuses to connect without vro.authHost, even when it is the same host
+  [void]$sb.AppendLine("        <vro.authHost>$(XmlEsc $p.Host)</vro.authHost>")
+  [void]$sb.AppendLine("        <vro.authPort>$(XmlEsc $p.Port)</vro.authPort>")
   if ($p.Type -eq 'vcfa9') {
     $login = "$($p.User)@$($p.Org)"
     [void]$sb.AppendLine("        <vrang.csp.host>$(XmlEsc $p.Host)</vrang.csp.host>")
@@ -530,10 +533,6 @@ function Render-Profile($p) {
     [void]$sb.AppendLine("        <vrang.password>$(XmlEsc $pw)</vrang.password>")
     [void]$sb.AppendLine("        <vro.username>$(XmlEsc $login)</vro.username>")
     [void]$sb.AppendLine("        <vro.password>$(XmlEsc $pw)</vro.password>")
-    if ($p.VroHost -ne $p.Host) {
-      [void]$sb.AppendLine("        <vro.authHost>$(XmlEsc $p.Host)</vro.authHost>")
-      [void]$sb.AppendLine("        <vro.authPort>$(XmlEsc $p.Port)</vro.authPort>")
-    }
   } else {
     [void]$sb.AppendLine("        <vrang.refresh.token>$(XmlEsc $tok)</vrang.refresh.token>")
     [void]$sb.AppendLine("        <vro.refresh.token>$(XmlEsc $tok)</vro.refresh.token>")
@@ -741,8 +740,10 @@ function Cmd-NewProject {
 # The vRealize Developer Tools extension reads the vRO type definitions and server-side
 # actions from the project's dependencies, so JS and TS projects get no IntelliSense
 # until one "mvn clean package" has downloaded them.
+$script:QuietNoBuild = $false
 function Invoke-FirstBuild([string]$dir, [string]$type, [string]$name) {
   if (@('js', 'ts', 'mixed') -notcontains $type) { return }
+  if ($script:QuietNoBuild) { return }   # the self-test runs its own build
   if ($NoBuild -or $script:NoBuild) {
     Warn "First build skipped (-NoBuild). Run ""mvn clean package"" in $dir before opening it in VS Code, or IntelliSense stays empty."
     return
@@ -770,10 +771,12 @@ function Cmd-SelfTest {
   if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
   Ensure-Dir $root
   $script:Cust = 'SELF'; $script:Scope = 'buildtest'; $script:ProjectType = 'js'; $script:ProjectRoot = $root; $script:MavenProfile = 'packaging'
-  $script:NoBuild = $true   # the self-test runs its own build below
+  $script:QuietNoBuild = $true   # the self-test runs its own build below
   Cmd-NewProject
   $dir = Join-Path $root 'buildtest'
   $log = Join-Path $BtHome 'selftest-mvn.log'
+  Log "Building (the first run downloads the Build Tools plugins and can take several minutes; nothing is printed until it ends)"
+  Skip "follow it in another window: Get-Content '$log' -Wait -Tail 20"
   Push-Location $dir
   try {
     Quiet { & mvn.cmd -B -e clean package '-DskipTests' *> $log }
