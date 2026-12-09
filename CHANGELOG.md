@@ -2,6 +2,16 @@
 
 All notable changes to the setup scripts, newest first.
 
+## 1.2.0 – 2026-12-09
+
+### Changed
+- `new-project` now runs the first `mvn clean package` for `js`, `ts` and `mixed` projects. VS Code (vRealize
+  Developer Tools) has no IntelliSense in JavaScript and TypeScript projects until that build has downloaded the
+  dependencies into the project. Output goes to `~/.buildtools/logs/first-build-<scope>.log`; a failed build only
+  warns. Skip it with `NO_BUILD=1` (macOS) or `-NoBuild` (Windows).
+- Next steps, READMEs and the getting-started guide show the first build as its own step between creating the
+  project and opening it in VS Code.
+
 ## 1.1.0 – 2026-11-15
 
 ### Added

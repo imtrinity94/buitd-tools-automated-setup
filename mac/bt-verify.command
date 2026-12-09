@@ -12,7 +12,7 @@ HERE="$PWD"
   echo "java: $(java -version 2>&1 | head -1) | $(mvn -v | head -1) | node $(node -v) npm $(npm -v)"
   T="$HOME/.buildtools/selftest"; rm -rf "$T"; mkdir -p "$T"
   export PROJECT_ROOT="$T" CUST=SELF SCOPE=buildtest PTYPE="${PTYPE:-js}"
-  bash ./bt-setup.sh new-project || { echo "EXIT=new-project-failed"; exit 1; }
+  NO_BUILD=1 bash ./bt-setup.sh new-project || { echo "EXIT=new-project-failed"; exit 1; }
   cd "$T/buildtest"
   if mvn -B -e clean package -DskipTests > "$HERE/bt-verify-mvn.log" 2>&1; then
     grep -E 'BUILD|\.package' "$HERE/bt-verify-mvn.log" | tail -5

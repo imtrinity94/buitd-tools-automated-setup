@@ -7,7 +7,10 @@
 #                           Maven master password, settings.xml
 #   add-profile             Add / update a connection profile (vRA 8 or VCFA 9)
 #   refresh-token <id>      Re-fetch the refresh token for an existing profile
-#   new-project             Scaffold a Build Tools project from an archetype
+#   new-project             Scaffold a Build Tools project from an archetype, then
+#                           run the first `mvn clean package` (js / ts / mixed) so
+#                           VS Code IntelliSense has its dependencies. NO_BUILD=1
+#                           skips that build.
 #   doctor                  Show versions, files, profiles and host reachability
 #   uninstall [options]     Remove what install / add-profile created (shows the
 #                           plan and asks first). Options:
@@ -529,6 +532,28 @@ cmd_new_project() {
     warn "No connection profile yet - after add-profile, set vrdev.maven.profile in $dir/$scope/.vscode/settings.json"
   fi
   log "Created $dir/$scope"
+  first_build "$dir/$scope" "$PTYPE" "$scope"
+}
+
+# The vRealize Developer Tools extension reads the vRO type definitions and
+# server-side actions from the project's dependencies, so JS and TS projects get
+# no IntelliSense until one `mvn clean package` has downloaded them.
+first_build() {
+  local pdir="$1" ptype="$2" name="$3" blog
+  case "$ptype" in js|ts|mixed) ;; *) return 0 ;; esac
+  if [ -n "${NO_BUILD:-}" ]; then
+    warn "First build skipped (NO_BUILD). Run 'mvn clean package' in $pdir before opening it in VS Code, or IntelliSense stays empty."
+    return 0
+  fi
+  mkdir -p "$BT_HOME/logs"; blog="$BT_HOME/logs/first-build-$name.log"
+  log "First build: mvn clean package (downloads the dependencies VS Code IntelliSense needs; the first one takes a few minutes)"
+  if ( cd "$pdir" && mvn -B clean package -DskipTests > "$blog" 2>&1 ); then
+    skip "BUILD SUCCESS - open $pdir in VS Code"
+  else
+    grep -E 'ERROR|npm ERR' "$blog" | head -15 | sed 's/^/    /' || true
+    warn "First build failed (full output: $blog). The project is fine; fix the error and run 'mvn clean package' in $pdir."
+  fi
+  return 0
 }
 
 # ------------------------------------------------------------------ doctor ---
@@ -786,6 +811,9 @@ Next steps
   2. Target:       ./bt-setup.sh add-profile       (vcfa9 = VCF Automation 9 VM Apps, vra8 = Aria Automation 8)
   3. Project:      CUST=LAB SCOPE=demo PTYPE=ts PROFILE=<profile-id> ./bt-setup.sh new-project
                    PTYPE: js | xml | mixed | ts | vra
+                   For js / ts / mixed it also runs the first 'mvn clean package', which downloads
+                   the dependencies VS Code IntelliSense needs. Skipped it (NO_BUILD=1) or it failed?
+                   Run 'mvn clean package' in the project folder before step 4.
   4. VS Code:      File > Open Folder > the project folder (the one with pom.xml).
                    The status bar (bottom left) must show the Maven profile; new-project sets it in
                    .vscode/settings.json (vrdev.maven.profile). Reload the window after changing it.
@@ -816,7 +844,7 @@ cmd_install() {
   print_next_steps
 }
 
-usage() { sed -n "3,26p" "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n "3,29p" "$0" | sed 's/^# \{0,1\}//'; }
 
 case "${1:-}" in
   install)        cmd_install ;;

@@ -17,6 +17,7 @@ and push vRO (JavaScript / TypeScript) and VCF Automation VM Apps projects.
 | Install everything | `./bt-setup.sh install` | `powershell -ExecutionPolicy Bypass -File .\bt-setup.ps1 install` |
 | Add a VCF Automation / vRA target | `./bt-setup.sh add-profile` | `.\bt-setup.ps1 add-profile` |
 | Create a project | `./bt-setup.sh new-project` | `.\bt-setup.ps1 new-project` |
+| First build (IntelliSense needs it; `new-project` runs it for js / ts / mixed) | `mvn clean package` | same |
 | Check everything | `./bt-setup.sh doctor` | `.\bt-setup.ps1 doctor` |
 | Push (in the project folder) | `mvn clean package vrealize:push -P<profile>` | same |
 | Remove it all again | `./bt-setup.sh uninstall` | `.\bt-setup.ps1 uninstall` |

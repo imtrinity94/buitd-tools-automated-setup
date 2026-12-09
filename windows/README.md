@@ -108,6 +108,12 @@ Change a password later: `.\bt-setup.ps1 refresh-token lab-vcfa`.
 | `-ProjectType` | `ts` TypeScript vRO · `js` ES5 actions · `xml` workflows · `mixed` · `vra` VCFA VM Apps |
 | `-MavenProfile` | Written to `.vscode\settings.json` as `vrdev.maven.profile` (VS Code Explorer / pull / push need it) |
 | `-ProjectRoot` | Default `%USERPROFILE%\BuildTools\<CUST>` |
+| `-NoBuild` | Skip the first `mvn clean package` (see below) |
+
+For `js`, `ts` and `mixed` projects, `new-project` then runs the first `mvn clean package`. That build downloads
+the vRO type definitions and other dependencies into the project, and **VS Code has no IntelliSense until it has
+run once**. It takes a few minutes the first time; the output goes to `%USERPROFILE%\.buildtools\logs\first-build-<scope>.log`.
+If you skip it or it fails, run `mvn clean package` in the project folder before you open the project in VS Code.
 
 The `vra` archetype generates sample content (Small VM blueprint, `vra8-db-mssql` policies, subscription,
 catalog item…). **Everything under `src` is pushed** – move what you don't want out of `src` first.

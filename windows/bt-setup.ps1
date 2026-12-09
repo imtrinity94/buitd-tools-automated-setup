@@ -9,7 +9,9 @@
                             Maven master password, settings.xml, user environment variables
     add-profile             Add / update a connection profile (vra8 or vcfa9)
     refresh-token <id>      Re-enter the password / re-fetch the token for a profile
-    new-project             Scaffold a Build Tools project from an archetype
+    new-project             Scaffold a Build Tools project from an archetype, then run the
+                            first "mvn clean package" (js / ts / mixed) so VS Code IntelliSense
+                            has its dependencies. -NoBuild skips that build.
     selftest                Scaffold, build and sign a throwaway project (no server needed)
     doctor                  Show versions, files, profiles and host reachability
     uninstall               Remove what install / add-profile created. Shows the plan and asks
@@ -41,6 +43,7 @@ param(
   [string]$User, [string]$Domain,
   # new-project
   [string]$Cust, [string]$Scope, [string]$ProjectType, [string]$MavenProfile, [string]$ProjectRoot,
+  [switch]$NoBuild,
   # versions
   [string]$BuildToolsVersion = $env:BT_VERSION,
   [string]$MavenVersion = '3.9.16',
@@ -732,6 +735,32 @@ function Cmd-NewProject {
     Warn 'Everything under src is pushed - move what you do not want out of src before the first push.'
   }
   Log "Created $dir"
+  Invoke-FirstBuild $dir $t $s
+}
+
+# The vRealize Developer Tools extension reads the vRO type definitions and server-side
+# actions from the project's dependencies, so JS and TS projects get no IntelliSense
+# until one "mvn clean package" has downloaded them.
+function Invoke-FirstBuild([string]$dir, [string]$type, [string]$name) {
+  if (@('js', 'ts', 'mixed') -notcontains $type) { return }
+  if ($NoBuild -or $script:NoBuild) {
+    Warn "First build skipped (-NoBuild). Run ""mvn clean package"" in $dir before opening it in VS Code, or IntelliSense stays empty."
+    return
+  }
+  $logDir = Join-Path $BtHome 'logs'; Ensure-Dir $logDir
+  $blog = Join-Path $logDir "first-build-$name.log"
+  Log 'First build: mvn clean package (downloads the dependencies VS Code IntelliSense needs; the first one takes a few minutes)'
+  Push-Location $dir
+  try {
+    Quiet { & mvn.cmd -B clean package '-DskipTests' *> $blog }
+    $rc = $LASTEXITCODE
+  } finally { Pop-Location }
+  if ($rc -eq 0) {
+    Skip "BUILD SUCCESS - open $dir in VS Code"
+  } else {
+    Select-String -Path $blog -Pattern 'ERROR|npm ERR' | Select-Object -First 15 | ForEach-Object { Write-Host "    $($_.Line)" }
+    Warn "First build failed (full output: $blog). The project is fine; fix the error and run ""mvn clean package"" in $dir."
+  }
 }
 
 function Cmd-SelfTest {
@@ -741,6 +770,7 @@ function Cmd-SelfTest {
   if (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force }
   Ensure-Dir $root
   $script:Cust = 'SELF'; $script:Scope = 'buildtest'; $script:ProjectType = 'js'; $script:ProjectRoot = $root; $script:MavenProfile = 'packaging'
+  $script:NoBuild = $true   # the self-test runs its own build below
   Cmd-NewProject
   $dir = Join-Path $root 'buildtest'
   $log = Join-Path $BtHome 'selftest-mvn.log'
@@ -1008,6 +1038,9 @@ Next steps
   2. Target:       .\bt-setup.ps1 add-profile       (vcfa9 = VCF Automation 9 VM Apps, vra8 = Aria Automation 8)
   3. Project:      .\bt-setup.ps1 new-project -Cust LAB -Scope demo -ProjectType ts -MavenProfile <profile-id>
                    -ProjectType: js | xml | mixed | ts | vra
+                   For js / ts / mixed it also runs the first "mvn clean package", which downloads
+                   the dependencies VS Code IntelliSense needs. Skipped it (-NoBuild) or it failed?
+                   Run "mvn clean package" in the project folder before step 4.
   4. VS Code:      File > Open Folder > the project folder (the one with pom.xml).
                    The status bar (bottom left) must show the Maven profile; new-project sets it in
                    .vscode\settings.json (vrdev.maven.profile). Reload the window after changing it.

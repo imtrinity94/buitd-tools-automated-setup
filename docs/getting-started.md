@@ -34,16 +34,21 @@ throwaway package without touching any server – a quick proof that Maven, npm 
 The script already installed the **vRealize Developer Tools** extension (`vmware-pscoe.vrealize-developer-tools`)
 and set `vrdev.buildTools.defaultVersion` to the Build Tools version it found. Per project you still need:
 
-1. **Open the project folder** – *File → Open Folder…* and pick the folder that contains `pom.xml`
+1. **Build it once** – run `mvn clean package` in the project folder before you open it. That first build
+   downloads the vRO type definitions and other dependencies into the project; **without it there is no
+   IntelliSense** in JavaScript (`js`, `mixed`) and TypeScript (`ts`) projects. `new-project` already does this
+   for those types (skip it with `NO_BUILD=1` / `-NoBuild`); run it yourself if you skipped it or it failed.
+   Its output is in `~/.buildtools/logs/first-build-<scope>.log`.
+2. **Open the project folder** – *File → Open Folder…* and pick the folder that contains `pom.xml`
    (e.g. `~/BuildTools/LAB/demo`), not its parent. The extension works per workspace folder.
-2. **Pick the Maven profile** the extension should use. Either:
+3. **Pick the Maven profile** the extension should use. Either:
    - `new-project` already wrote it to `.vscode/settings.json` as `"vrdev.maven.profile": "<profile-id>"`, or
    - click the profile indicator in the **bottom-left status bar** and choose one of the profiles from
      `~/.m2/settings.xml`. The status bar then shows the profile and the Orchestrator host.
 
    Without a profile you get *"There is no currently active maven profile. Set the 'vrdev.maven.profile' setting"*
    and the Orchestrator Explorer stays empty.
-3. **Reload** – *Developer: Reload Window* (`Ctrl/Cmd+Shift+P`) after changing the profile.
+4. **Reload** – *Developer: Reload Window* (`Ctrl/Cmd+Shift+P`) after changing the profile.
 
 What you then have in VS Code:
 
@@ -70,11 +75,13 @@ Pick a project type ([details below](#4-project-types)) and a profile created wi
 The example uses the code `LAB`, scope `demo` and profile `lab-vcfa`.
 
 ```bash
-# 1. scaffold
+# 1. scaffold (for js / ts / mixed this also runs the first build, see 2.)
 CUST=LAB SCOPE=demo PTYPE=js PROFILE=lab-vcfa ./bt-setup.sh new-project
 #   Windows: .\bt-setup.ps1 new-project -Cust LAB -Scope demo -ProjectType js -MavenProfile lab-vcfa
 
-# 2. build only (no server) – proves the project compiles, tests pass and the package is signed
+# 2. build only (no server) – downloads the dependencies VS Code IntelliSense needs,
+#    proves the project compiles, tests pass and the package is signed.
+#    Do this before opening the project in VS Code.
 cd ~/BuildTools/LAB/demo
 mvn clean package
 

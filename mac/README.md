@@ -113,6 +113,12 @@ Non-interactive: `CUST=LAB SCOPE=bttest PTYPE=ts PROFILE=lab-vcfa ./bt-setup.sh 
 `PROFILE` is written to the project's `.vscode/settings.json` as `vrdev.maven.profile`, which the
 vRealize Developer Tools extension needs for its Explorer and for pull/push from VS Code.
 
+For `js`, `ts` and `mixed` projects, `new-project` then runs the first `mvn clean package`. That build downloads
+the vRO type definitions and other dependencies into the project, and **VS Code has no IntelliSense until it has
+run once**. It takes a few minutes the first time; the output goes to `~/.buildtools/logs/first-build-<scope>.log`.
+`NO_BUILD=1` skips it. If you skip it or it fails, run `mvn clean package` in the project folder before you open
+the project in VS Code.
+
 ---
 
 ## 4. Build and push
