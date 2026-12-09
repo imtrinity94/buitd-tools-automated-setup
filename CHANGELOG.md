@@ -5,6 +5,7 @@ All notable changes to the setup scripts, newest first.
 ## 1.2.2 – 2026-12-09
 
 ### Docs
+- New `docs/cheatsheet.md`: project types, build/push/pull commands and useful Maven options.
 - New `docs/troubleshooting.md`: the gotchas, what can break on other machines (PATH, mirrors, TLS
   inspection, allow-listing, path length, SSO, Open VSX) and the note on the password in `settings.xml`.
 - Known limitation: the vRealize Developer Tools extension (2.5.7) can't log in to VCF Automation 9, so the

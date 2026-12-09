@@ -34,7 +34,7 @@ works. Details in [Getting started](docs/getting-started.md#2-set-up-vs-code); t
 
 **Next: [Getting started](docs/getting-started.md)** – setting up VS Code, pushing your first project, what each
 project type (JS, XML, mixed, TypeScript, VM Apps) gives you, and where to find the pushed content in
-Orchestrator and VCF Automation. Something broke? See [Troubleshooting](docs/troubleshooting.md).
+Orchestrator and VCF Automation. Commands at a glance: [Cheat sheet](docs/cheatsheet.md). Something broke? See [Troubleshooting](docs/troubleshooting.md).
 
 Built on [Build Tools for VMware Aria](https://github.com/vmware/build-tools-for-vmware-aria) and the
 [vRealize Developer Tools](https://github.com/vmware/vrealize-developer-tools) VS Code extension.
