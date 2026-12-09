@@ -50,7 +50,24 @@ and set `vrdev.buildTools.defaultVersion` to the Build Tools version it found. P
    and the Orchestrator Explorer stays empty.
 4. **Reload** – *Developer: Reload Window* (`Ctrl/Cmd+Shift+P`) after changing the profile.
 
-What you then have in VS Code:
+> [!WARNING]
+> **VCF Automation 9: the Orchestrator Explorer does not connect.** vRealize Developer Tools 2.5.7 (the latest
+> release) only knows the Aria Automation 8 logins, and VCF Automation 9 rejects all of them:
+>
+> | Extension setting | Endpoint it calls | VCF Automation 9.1.1 |
+> |---|---|---|
+> | `vro.auth=vra` + user/password | `/csp/gateway/am/api/login` | 404 |
+> | `vro.auth=vra` + `vro.refresh.token` | `/iaas/api/login` | 400 `invalid_grant` |
+> | `vro.auth=basic` | `/vco/api` | 401 (also with the `basic-authentication.enabled` system property) |
+>
+> So on VCF Automation 9 the Explorer, server-side IntelliSense (server actions and plug-in inventory) and
+> *Run Action* don't work. **Still working:** `mvn` push and pull (Build Tools has its own VCF Automation 9 login),
+> the build tasks, and IntelliSense from the project's own dependencies after the first build.
+> Aria Automation 8.x and standalone Orchestrator are not affected.
+> Tracked upstream in [vmware/vrealize-developer-tools](https://github.com/vmware/vrealize-developer-tools/issues).
+
+What you then have in VS Code (full list on Aria Automation 8.x / standalone Orchestrator; see the warning above
+for VCF Automation 9):
 
 | Feature | How |
 |---|---|
