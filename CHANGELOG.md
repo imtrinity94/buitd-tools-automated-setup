@@ -5,6 +5,8 @@ All notable changes to the setup scripts, newest first.
 ## 1.2.2 – 2026-12-09
 
 ### Docs
+- New `docs/troubleshooting.md`: the gotchas, what can break on other machines (PATH, mirrors, TLS
+  inspection, allow-listing, path length, SSO, Open VSX) and the note on the password in `settings.xml`.
 - Known limitation: the vRealize Developer Tools extension (2.5.7) can't log in to VCF Automation 9, so the
   Orchestrator Explorer, server-side IntelliSense and Run Action don't work there. Tested on 9.1.1: the
   username/password login returns 404, the refresh-token login 400 `invalid_grant`, basic auth 401 (also with
